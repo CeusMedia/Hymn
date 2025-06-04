@@ -536,7 +536,7 @@ class Hymn_Module_Reader
 			/** @var string $type */
 			$type		= self::castNodeAttributesToString( $sql, 'type', '*' );
 			if( $event === 'update' && !$version )
-				throw new Exception( 'SQL type "update" needs attribute "version"' );
+				throw new RuntimeException( 'SQL type "update" needs attribute "version"' );
 
 			foreach( explode( ',', $type ) as $type ){
 				$key	= $event.'@'.$type;
