@@ -137,9 +137,9 @@ class Hymn_Module_Graph
 		$edges	= [];
 		foreach( $this->graph->getNodes() as $id => $node ){
 			$label		= 'label="'.$node->module->title.'"';
-			$nodes[]	= $node->module->id.' ['.$label.' '.$nodeStyle.'];';
+			$nodes[]	= $moduleId.' ['.$label.' '.$nodeStyle.'];';
 			foreach( $node->out as $out )
-				$edges[]	= $node->module->id.' -> '.$out->module->id.' []';
+				$edges[]	= $moduleId.' -> '.$out->id.' []';
 		}
 		$options	= "\n\t".'rankdir="LR"';
 		$this->graph->setStatus( Hymn_Structure_Graph::STATUS_PRODUCED );
@@ -184,6 +184,22 @@ class Hymn_Module_Graph
 		$this->graph->realizeRelations();
 		$this->client->outVeryVerbose( "Found ".count( $this->graph->getNodes() )." modules." );
 		$this->client->outVeryVerbose( $this->client->getMemoryUsage( 'after realizing module relations' ) );
+	}
+
+	protected function renderGraphPngImage( string $sourceFile ): void
+	{
+		$targetFile	= $sourceFile.'.png';
+		@exec( 'dot -Tpng -o'.$targetFile.' '.$sourceFile );
+		if( !$this->flags->quiet )
+			$this->client->out( 'Graph PNG image saved to '.$targetFile.'.' );
+	}
+
+	protected function renderGraphSvgImage( string $sourceFile ): void
+	{
+		$targetFile	= $sourceFile.'.svg';
+		@exec( 'dot -Tsvg -o'.$targetFile.' '.$sourceFile );
+		if( !$this->flags->quiet )
+			$this->client->out( 'Graph SVG image saved to '.$targetFile.'.' );
 	}
 
 	protected function renderGraphPngImage( string $sourceFile ): void
