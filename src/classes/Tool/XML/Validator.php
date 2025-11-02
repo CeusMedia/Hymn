@@ -97,7 +97,7 @@ class Hymn_Tool_XML_Validator
 			$this->error['message']	= sprintf( $msg, $error, $line );
 			$this->error['error']	= $error;
 			$this->error['line']	= $line;
-			$this->error['xml']		= $xml;
+			$this->error['message']	= sprintf( $msg, $error, $line );
 			xml_parser_free( $parser );
 			return FALSE;
 		}

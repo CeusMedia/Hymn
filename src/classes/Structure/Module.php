@@ -63,6 +63,9 @@ class Hymn_Structure_Module
 	/**	@var ?Hymn_Structure_Module_Deprecation $deprecation */
 	public ?Hymn_Structure_Module_Deprecation $deprecation	= NULL;
 
+	/**	@var array<Hymn_Structure_Module_Source> $sources */
+	public array $sources				= [];
+
 	/**	@var array<Hymn_Structure_Module_Company> $companies */
 	public array $companies				= [];
 
