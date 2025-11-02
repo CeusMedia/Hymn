@@ -58,25 +58,26 @@ class Hymn_Command_App_Module_Config_Validate extends Hymn_Command_Abstract impl
 				$this->out( $this->renderErrorList( $errors ) );
 			return;
 		}
-		$this->out( 'Checking config of all installed modules:' );
-		$lines		= [];
 		$nrErrors	= 0;
 		$nrModules	= 0;
 		$modulesInstalled	= $this->getLibrary()->listInstalledModules();
+		$this->out( 'Checking config of '.count( $modulesInstalled ).' installed modules:' );
 		foreach( $modulesInstalled as $module ){
 			$errors	= [];
+			$this->outVerbose( "- ".$module->id.'... ', FALSE );
 			$result	= $this->validateInstalledModuleConfig( $module->id, $errors );
+			$this->outVerbose( $result ? 'OK' : 'INVALID' );
 			if( $result )
 				continue;
+			if( !$this->flags->verbose )
+				$this->out( '- '.$module->id.' invalid:' );
+			$this->out( $this->renderErrorList( $errors ) );
 			$nrModules++;
 			$nrErrors	+= count( $errors );
-			$lines[]	= '- '.$module->id;
-			foreach( $this->renderErrorList( $errors ) as $errorLine )
-				$lines[]	= $errorLine;
 		}
-		$this->out( 'Scanned '.count( $modulesInstalled ).' modules(s).' );
-		$this->out( 'Found '.$nrErrors.' errors(s) in '.$nrModules.' modules(s).' );
-		$this->outVerbose( $lines );
+		if( 0 !== $nrErrors )
+			$this->outError( 'Found '.$nrErrors.' error(s) in '.$nrModules.' module(s).', Hymn_Client::EXIT_ON_EXEC );
+		$this->out( 'OK' );
 	}
 
 	/**
@@ -93,22 +94,69 @@ class Hymn_Command_App_Module_Config_Validate extends Hymn_Command_Abstract impl
 		return $list;
 	}
 
+	/**
+	 *	Validate the XML config file of an installed module.
+	 *	Applies checks for syntax and semantics.
+	 *	@param		string				$moduleId
+	 *	@param		array<LibXMLError>	$errors
+	 *	@return		bool
+	 */
 	protected function validateInstalledModuleConfig( string $moduleId, array & $errors ): bool
 	{
 		$pathConfig		= $this->client->getConfigPath();
 		$filePathXml	= $pathConfig.'modules/'.$moduleId.'.xml';
+		return $this->validateModuleFileSyntax( $filePathXml, $errors )
+			&& $this->validateModuleFileAgainstSchema( $filePathXml, $errors );
+	}
+
+	/**
+	 *	Validates XML File.
+	 *	@param		string				$filePath
+	 *	@param		array<LibXMLError>	$errors		Referenced list of errors (instances of LibXMLError)
+	 *	@return		bool
+	 */
+	protected function validateModuleFileAgainstSchema( string $filePath, array & $errors ): bool
+	{
+		$start	= microtime( TRUE );
 		$filePathXsd	= Hymn_Client::$pharPath.'module-1.0.0.xsd';
 		/** @noinspection PhpComposerExtensionStubsInspection */
 		libxml_use_internal_errors( true );
 		$d = new DOMDocument();
-		$d->load( $filePathXml );
+		$d->load( $filePath );
 		$result	= $d->schemaValidate( $filePathXsd );
+		$stop	= round( ( microtime( TRUE ) - $start ) * 1000, 0 );
+		$this->outVeryVerbose( 'Schema: '.$stop.'ms ', FALSE );
 		if( $result )
 			return TRUE;
 		/** @noinspection PhpComposerExtensionStubsInspection */
 		foreach( libxml_get_errors() as $error )
 			$errors[]	= $error;
 		libxml_clear_errors();
+		return FALSE;
+	}
+
+	/**
+	 *	Validates XML File.
+	 *	@param		string				$filePath
+	 *	@param		array<LibXMLError>	$errors		Referenced list of errors (instances of LibXMLError)
+	 *	@return		bool
+	 */
+	protected function validateModuleFileSyntax( string $filePath, array & $errors ): bool
+	{
+		$validator	= new Hymn_Tool_XML_Validator();
+		$start		= microtime( TRUE );
+		$result		= $validator->validate( file_get_contents( $filePath ) );
+		$stop		= round( ( microtime( TRUE ) - $start ) * 1000, 1 );
+		$this->outVeryVerbose( 'Syntax: '.$stop.'ms ', FALSE );
+		if( $result )
+			return TRUE;
+
+		$error	= new LibXMLError();
+		$error->message	= $validator->getError()->error;
+		$error->line	= $validator->getError()->line;
+		$error->level	= LIBXML_ERR_FATAL;
+		$error->file	= $filePath;
+		$errors[]	= $error;
 		return FALSE;
 	}
 }
