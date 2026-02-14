@@ -137,9 +137,9 @@ class Hymn_Module_Graph
 		$edges	= [];
 		foreach( $this->graph->getNodes() as $id => $node ){
 			$label		= 'label="'.$node->module->title.'"';
-			$nodes[]	= $moduleId.' ['.$label.' '.$nodeStyle.'];';
+			$nodes[]	= $node->module->id.' ['.$label.' '.$nodeStyle.'];';
 			foreach( $node->out as $out )
-				$edges[]	= $moduleId.' -> '.$out->id.' []';
+				$edges[]	= $node->module->id.' -> '.$out->module->id.' []';
 		}
 		$options	= "\n\t".'rankdir="LR"';
 		$this->graph->setStatus( Hymn_Structure_Graph::STATUS_PRODUCED );
