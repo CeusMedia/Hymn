@@ -167,7 +167,7 @@ class Hymn_Module_Info
 			 * @var Hymn_Structure_Module_Relation $relation
 			 */
 			foreach( $module->relations->needs as $moduleId => $relation )
-				$this->client->out( 'c- '.ucfirst( $this->resolveRelationType( $relation->type ) ).': '.$moduleId );
+				$this->client->out( '    - '.ucfirst( $this->resolveRelationType( $relation->type ) ).': '.$moduleId );
 		}
 		if( count( $module->relations->supports ) ){
 			$this->client->out( ' - Modules supported: ' );
