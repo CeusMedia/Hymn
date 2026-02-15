@@ -39,13 +39,13 @@ declare(strict_types=1);
 class Hymn_Tool_Database_Source
 {
 	public string $driver;
-	public ?string $host			= NULL;
-	public ?int $port					= NULL;
-	public ?string $name			= NULL;
-	public ?string $prefix			= NULL;
+	public ?string $host		= NULL;
+	public ?int $port			= NULL;
+	public ?string $name		= NULL;
+	public ?string $prefix		= NULL;
 	public ?string $username	= NULL;
 	public ?string $password	= NULL;
-	public array $modules	= [];
+	public array $modules		= [];
 
 	public static function fromArray( array $data ): self
 	{
