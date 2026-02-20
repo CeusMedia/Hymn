@@ -3,11 +3,16 @@ $path			= realpath( __DIR__.'/../src/classes' ).'/';
 $directories	= [
 	'',
 	'Module',
+	'Module/Library',
 	'Structure',
 	'Structure',
+	'Structure/Config',
+	'Structure/Graph',
 	'Structure/Module',
 	'Command/App',
 	'Command',
+	'Tool',
+	'Tool/CLI',
 	'Tool/XML',
 ];
 
@@ -30,3 +35,8 @@ if( !class_exists( 'PHPUnit_Framework_TestCase' ) ){
 	class PHPUnit_Framework_TestCase extends PHPUnit\Framework\TestCase{
 	}
 }
+
+require_once __DIR__.'/IntegrationTestCase.php';
+require_once __DIR__.'/IntegrationTestContext.php';
+require_once __DIR__.'/IntegrationTestContextManager.php';
+require_once __DIR__.'/IntegrationTestHymnResponse.php';
