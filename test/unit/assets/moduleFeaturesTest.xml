@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<module>
+    <title>Test Features</title>
+    <description><![CDATA[For testing module features.]]></description>
+    <category>Test</category>
+    <version>1.0.0</version>
+    <source url="https://example.com/modules/">Public</source>
+    <source>Private</source>
+</module>

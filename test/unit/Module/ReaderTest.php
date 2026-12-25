@@ -9,6 +9,27 @@ class Hymn_Test_Module_ReaderTest extends PHPUnit_Framework_TestCase
 		self::assertFalse( $module->config['text']->mandatory );
 	}
 
+	public function testDecorateObjectWithSources(): void
+	{
+		$xmlFile	= __DIR__.'/../assets/moduleFeaturesTest.xml';
+		$module		= Hymn_Module_Reader::load( $xmlFile, 'TestFeatures' );
+
+		self::assertCount( 2, $module->sources );
+		self::assertInstanceOf( Hymn_Structure_Module_Source::class, $module->sources[0] );
+		self::assertSame( 'Public', $module->sources[0]->name );
+		self::assertSame( 'https://example.com/modules/', $module->sources[0]->url );
+		self::assertSame( 'Private', $module->sources[1]->name );
+		self::assertSame( '', $module->sources[1]->url );
+	}
+
+	public function testDefaultFrameworkIsHydrogen(): void
+	{
+		$xmlFile	= __DIR__.'/../assets/moduleFeaturesTest.xml';
+		$module		= Hymn_Module_Reader::load( $xmlFile, 'TestFeatures' );
+
+		self::assertSame( ['Hydrogen' => '<0.9'], $module->frameworks );
+	}
+
 	public function testDecorateObjectWithRelations(): void
 	{
 		$xmlFile	= __DIR__.'/../assets/moduleRelationsTest.xml';
