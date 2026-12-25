@@ -52,7 +52,7 @@ class Hymn_Tool_CLI_Table
 
 	public function detectWidth(): void
 	{
-		$cols	= intval( `tput cols` );
+		$cols	= intval( shell_exec( 'tput cols' ) );
 		$this->consoleWidth	= ( $cols ?: 80 ) - 3;
 	}
 
