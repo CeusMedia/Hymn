@@ -56,15 +56,6 @@ class Hymn_Tool_Database_Source
 		return $instance;
 	}
 
-	public static function fromArray( array $data ): self
-	{
-		$instance = new self( $data['driver'] );
-		$instance->setResource( $data['host'], $data['port'] );
-		$instance->setAccess( $data['username'], $data['password'] );
-		$instance->setDatabase( $data['name'], $data['prefix'] );
-		return $instance;
-	}
-
 	public function __construct( string $driver )
 	{
 		$this->driver	= $driver;

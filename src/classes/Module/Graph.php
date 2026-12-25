@@ -201,20 +201,4 @@ class Hymn_Module_Graph
 		if( !$this->flags->quiet )
 			$this->client->out( 'Graph SVG image saved to '.$targetFile.'.' );
 	}
-
-	protected function renderGraphPngImage( string $sourceFile ): void
-	{
-		$targetFile	= $sourceFile.'.png';
-		@exec( 'dot -Tpng -o'.$targetFile.' '.$sourceFile );
-		if( !$this->flags->quiet )
-			$this->client->out( 'Graph PNG image saved to '.$targetFile.'.' );
-	}
-
-	protected function renderGraphSvgImage( string $sourceFile ): void
-	{
-		$targetFile	= $sourceFile.'.svg';
-		@exec( 'dot -Tsvg -o'.$targetFile.' '.$sourceFile );
-		if( !$this->flags->quiet )
-			$this->client->out( 'Graph SVG image saved to '.$targetFile.'.' );
-	}
 }

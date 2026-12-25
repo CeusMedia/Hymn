@@ -77,16 +77,6 @@ class Hymn_Client
 		self::EXIT_ON_OUTPUT,
 	];
 
-	public const EXITS					= [
-		self::EXIT_ON_END,
-		self::EXIT_ON_LOAD,
-		self::EXIT_ON_SETUP,
-		self::EXIT_ON_RUN,
-		self::EXIT_ON_INPUT,
-		self::EXIT_ON_EXEC,
-		self::EXIT_ON_OUTPUT,
-	];
-
 	public static string $fileName				= '.hymn';
 
 	public static string $outputMethod			= 'print';
