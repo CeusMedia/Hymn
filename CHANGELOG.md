@@ -7,6 +7,7 @@
 - Back up managed files and module settings before updates and restore them when an update fails; retain database dumps for manual recovery.
 - Add JSON results for app-status and per-module app-update execution status and errors.
 - Read module <source> entries and restore the default framework constraint when frameworks are omitted.
+- Parse boolean module XML attributes strictly; only true, yes, on and 1 are treated as true.
 - Fix PHP 8.5 deprecations and temporary MySQL options-file cleanup warnings.
 
 ## v1.1.1

@@ -7,5 +7,15 @@
     <log version="1.0.0">First release.</log>
     <files/>
     <config protected="user" type="string" name="text" title="Test text">1...2...3...</config>
+    <config name="mandatory-true" mandatory="true">value</config>
+    <config name="mandatory-yes" mandatory="yes">value</config>
+    <config name="mandatory-on" mandatory="on">value</config>
+    <config name="mandatory-one" mandatory="1">value</config>
+    <config name="mandatory-uppercase" mandatory="TRUE">value</config>
+    <config name="mandatory-false" mandatory="false">value</config>
+    <config name="mandatory-no" mandatory="no">value</config>
+    <config name="mandatory-off" mandatory="off">value</config>
+    <config name="mandatory-zero" mandatory="0">value</config>
+    <config name="mandatory-invalid" mandatory="anything">value</config>
     <relations/>
 </module>

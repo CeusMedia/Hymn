@@ -9,6 +9,27 @@ class Hymn_Test_Module_ReaderTest extends PHPUnit_Framework_TestCase
 		self::assertFalse( $module->config['text']->mandatory );
 	}
 
+	public function testBooleanAttributesAreParsedStrictly(): void
+	{
+		$xmlFile	= __DIR__.'/../assets/moduleTest.xml';
+		$module		= Hymn_Module_Reader::load( $xmlFile, 'Test' );
+		$expected	= [
+			'mandatory-true' => TRUE,
+			'mandatory-yes' => TRUE,
+			'mandatory-on' => TRUE,
+			'mandatory-one' => TRUE,
+			'mandatory-uppercase' => TRUE,
+			'mandatory-false' => FALSE,
+			'mandatory-no' => FALSE,
+			'mandatory-off' => FALSE,
+			'mandatory-zero' => FALSE,
+			'mandatory-invalid' => FALSE,
+		];
+
+		foreach( $expected as $key => $mandatory )
+			self::assertSame( $mandatory, $module->config[$key]->mandatory, $key );
+	}
+
 	public function testDecorateObjectWithSources(): void
 	{
 		$xmlFile	= __DIR__.'/../assets/moduleFeaturesTest.xml';

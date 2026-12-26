@@ -135,7 +135,7 @@ class Hymn_Module_Reader
 		if( !$node->hasAttribute( $attribute ) )
 			return $default ?? FALSE;
 		$value	= $node->getAttribute( $attribute );
-		return in_array( strtolower( $value ), ['true', 'yes', '1', TRUE] );
+		return in_array( strtolower( $value ), ['true', 'yes', 'on', '1'], TRUE );
 	}
 
 	/**
