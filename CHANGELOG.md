@@ -1,5 +1,14 @@
 # Change Log
 
+## v1.1.2
+- Add doctor command for runtime, project paths, database and optional tool checks.
+- Report the declared application environment and add opt-in security checks for sensitive file permissions and live installations.
+- Add app-update plans for module, dependency, file, configuration and SQL changes, with confirmation and JSON output.
+- Back up managed files and module settings before updates and restore them when an update fails; retain database dumps for manual recovery.
+- Add JSON results for app-status and per-module app-update execution status and errors.
+- Read module <source> entries and restore the default framework constraint when frameworks are omitted.
+- Fix PHP 8.5 deprecations and temporary MySQL options-file cleanup warnings.
+
 ## v1.1.1
 - 1.0.3: Improve exception handling on module indexing / reading.
 - 1.0.3: Allow module config value on/off as boolean.

@@ -85,6 +85,7 @@ B2. App Instance & Module Management
 ------------------------------------------------------------------------------
 - app-info [-v]                               Show app setup
 - app-status [-v]                             Show status of app and its modules
+- doctor [--security] [-qv]                   Check runtime, project paths, database and optional security profile
 - app-graph                                   Render module relations graph (config/modules.graph.png and .svg)
 - app-hooks                                   List registered event hooks of installed modules
 - app-move [-dv] DESTINATION [URL]            Move app to another folder (and adjust app base URL)
@@ -95,7 +96,7 @@ B3. App Module Management
 ------------------------------------------------------------------------------
 - app-install [-dqv] [MODULE+]                Install specific available module(s) (or all)
 - app-uninstall [-dfqv] [MODULE+]             Uninstall specific installed module(s) (or all)
-- app-update [-dqv] [MODULE+]                 Updated specific installed modules(s) (or all)
+- app-update [-dqv] [-y] [MODULE+]            Preview and confirm module updates and installs
 - app-module-config-get MODULE.KEY            Get config value of installed module by config key
 - app-module-config-set MODULE.KEY VALUE      Set config value of installed module by config key
 - app-module-config-dump [--file=.hymn]       Export current module settings into Hymn file
@@ -164,6 +165,7 @@ C2. Stamp Management
 Options:
 ------------------------------------------------------------------------------
 -d | --dry                 Actions are simulated only
+-y | --yes                 Confirm a displayed update plan without prompting
 -f | --force               Continue actions on error or warnings
 -q | --quiet               Avoid any output
 -v | --verbose             Be verbose about taken steps
@@ -171,6 +173,7 @@ Options:
 -h | --help                Show this help screen (without command)
 --version                  Show current hymn version
 --file=[.hymn]             Alternative path of Hymn file
+--format=[text,json]       Output format for app-status, app-update and doctor
 --db=[yes,no,only]         Switch to enable changes in database (default: yes)
 --interactive=[yes,no]     Ask for missing values (default: yes)
 
@@ -181,3 +184,4 @@ Options of single commands:
 --prefix=[PREFIX]          Table prefix in dump, default: <%?prefix%> (database-dump only)
 --path=[PATH]              Folder for dump file (database-dump only)
 --age=[MINUTES]            Minimum age of locks to remove (app-clear only)
+--security                 Run environment-specific security checks (doctor only)

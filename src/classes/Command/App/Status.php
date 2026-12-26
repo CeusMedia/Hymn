@@ -55,6 +55,9 @@ class Hymn_Command_App_Status extends Hymn_Command_Abstract implements Hymn_Comm
 	 */
 	public function run(): int
 	{
+		if( 'json' === $this->client->arguments->getOption( 'format' ) )
+			return $this->runJson();
+
 	//	$config			= $this->client->getConfig();
 
 		/* @todo	find a better solution
@@ -79,6 +82,37 @@ class Hymn_Command_App_Status extends Hymn_Command_Abstract implements Hymn_Comm
 		if( strlen( $moduleId = trim( $moduleId ) ) )												//  a module ID has been given
 			return $this->runForSingleModule( $outdatedModules, $moduleId );						//  run status for single module
 		return $this->runForAllModules( $outdatedModules );											//  run status for all (outdated) modules
+	}
+
+	protected function runJson(): int
+	{
+		$listInstalled	= $this->getLibrary()->listInstalledModules();
+		$updates		= [];
+		if( $listInstalled ){
+			$moduleUpdater	= new Hymn_Module_Updater( $this->client, $this->getLibrary() );
+			foreach( $moduleUpdater->getUpdatableModules() as $update )
+				$updates[]	= [
+					'id'		=> $update->id,
+					'source'	=> $update->source,
+					'installed'	=> $update->installed,
+					'available'	=> $update->available,
+				];
+		}
+
+		$moduleId	= trim( $this->client->arguments->getArgument() ?? '' );
+		if( '' !== $moduleId )
+			$updates	= array_values( array_filter( $updates, static fn( array $update ): bool => $update['id'] === $moduleId ) );
+
+		$data	= [
+			'command'			=> 'app-status',
+			'success'			=> TRUE,
+			'installedModules'	=> array_values( array_map( static fn( Hymn_Structure_Module $module ): string => $module->id, $listInstalled ) ),
+			'updatableModules'	=> $updates,
+		];
+		if( '' !== $moduleId )
+			$data['module']	= $moduleId;
+		$this->client->outJsonData( $data );
+		return [] === $updates ? static::CODE_NONE : static::CODE_MODULES_OUTDATED;
 	}
 
 	/*  --  PROTECTED  --  */

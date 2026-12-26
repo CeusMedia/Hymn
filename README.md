@@ -118,6 +118,7 @@ Having a valid Hymn config file, you execute these commands:
 
 	- app-info [-v]                               Show app setup
 	- app-status [-v]                             Show status of app and its modules
+	- app-status --format=json                    Return installed and updatable modules as JSON
 	- app-graph                                   Render module relations graph (config/modules.graph.png and .svg)
 	- app-hooks                                   List registered event hooks of installed modules
 	- app-move [-dv] DESTINATION [URL]            Move app to another folder (and adjust app base URL)
@@ -128,7 +129,7 @@ Having a valid Hymn config file, you execute these commands:
 
 	- app-install [-dqv] [MODULE+]                Install specific available module(s) (or all)
 	- app-uninstall [-dfqv] [MODULE+]             Uninstall specific installed module(s) (or all)
-	- app-update [-dqv] [MODULE+]                 Updated specific installed modules(s) (or all)
+	- app-update [-dqv] [-y] [MODULE+]            Preview and confirm updates and required module installs
 	- app-module-config-get MODULE.KEY            Get config value of installed module by config key
 	- app-module-config-set MODULE.KEY VALUE      Set config value of installed module by config key
 	- app-module-config-dump [--file=.hymn]       Export current module settings into Hymn file
@@ -187,6 +188,7 @@ Having a valid Hymn config file, you execute these commands:
 	- test-syntax [-rqv] [PATH]                   Test syntax of Hymn PHP classes
 	- test [-rqv] [PATH]                          Alias of test-syntax
 	- sleep SECONDS                               Wait some seconds (at most 3600), eg. in scripts
+	- doctor [--security] [--file=.hymn]          Check runtime, project paths, database and optional security profile
 
 #### 2. Stamp Management
 
@@ -195,6 +197,7 @@ Having a valid Hymn config file, you execute these commands:
 ## Options
 
 	-d | --dry                 Actions are simulated only
+	-y | --yes                 Confirm a displayed update plan without prompting
 	-f | --force               Continue actions on error or warnings
 	-q | --quiet               Avoid any output
 	-v | --verbose             Be verbose about taken steps
@@ -202,11 +205,27 @@ Having a valid Hymn config file, you execute these commands:
 	-h | --help                Show help screen (without command)
 	--version                  Show current hymn version
 	--file=[.hymn]             Alternative path of Hymn file
+	--format=[text,json]       Select human-readable or machine-readable command output
 	--db=[yes,no,only]         Switch to enable changes in database (default: yes)
 	--interactive=[yes,no]     Ask for missing values (default: yes)
 
 Short flags can be combined, eg. `-dv` for `-d -v`.
-Options of single commands, like `--recursive` of `test-syntax`, are listed by `hymn help`.
+Options of single commands, like `--recursive` of `test-syntax` and `--security` of `doctor`, are listed by `hymn help`.
+
+`app-update` shows planned file, configuration, SQL and dependency changes before making changes.
+Use `app-update --dry` for a read-only preview; actual updates require confirmation or `--yes`.
+`app-update --format=json` emits the structured plan and remains preview-only unless combined with `--yes`.
+When applying in JSON mode, the result includes per-module execution status and errors; `success` and `applied`
+reflect the execution results rather than the plan alone.
+
+`doctor` reports the declared `application.installMode` (`dev`, `live` or `test`). Use `doctor --security` to
+check configuration-file permissions and apply additional HTTPS and directory-permission checks to `live`
+installations. CLI checks cannot verify PHP-FPM/web-server settings, effective web-user access, ACLs or public
+exposure; treat the result as a deployment aid, not a complete security audit.
+
+Failed module updates restore managed files and module settings from a private backup under the configured
+Hymn config directory. Database dumps are retained when an update can affect SQL; database changes are not
+automatically rolled back because SQL migrations may be irreversible.
 
 ## Commands of `make`
 
