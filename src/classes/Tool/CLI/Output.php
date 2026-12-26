@@ -40,6 +40,10 @@ declare(strict_types=1);
 class Hymn_Tool_CLI_Output
 {
 	public static string $outputMethod		= 'print';
+	protected static bool $jsonMode			= FALSE;
+	protected static array $jsonMessages		= [];
+	protected static array $jsonErrors			= [];
+	protected static ?array $jsonData			= NULL;
 
 	/** @var object{force: bool, quiet: bool, verbose: bool, veryVerbose: bool} $flags */
 	public object $flags;
@@ -50,6 +54,8 @@ class Hymn_Tool_CLI_Output
 	protected object $words;
 
 	protected bool $exit;
+	protected bool $isJson						= FALSE;
+	protected bool $isJsonOwner					= FALSE;
 
 	/**
 	 *	Constructor.
@@ -61,6 +67,7 @@ class Hymn_Tool_CLI_Output
 	{
 		$this->client	= $client;
 		$this->exit		= $exit;
+		$this->isJson	= 'json' === $this->client->arguments->getOption( 'format' );
 		$this->flags	= (object) [
 			'force'			=> (bool) ( $this->client->flags & Hymn_Client::FLAG_FORCE ),
 			'quiet'			=> (bool) ( $this->client->flags & Hymn_Client::FLAG_QUIET ),
@@ -71,7 +78,18 @@ class Hymn_Tool_CLI_Output
 		$words			= $this->client->getLocale()?->loadWords( 'client' );
 		$this->words	= $words;
 
-		if( self::$outputMethod !== 'print' )
+		if( $this->isJson ){
+			if( !self::$jsonMode ){
+				self::$jsonMessages	= [];
+				self::$jsonErrors	= [];
+				self::$jsonData		= NULL;
+				self::$jsonMode		= TRUE;
+				$this->isJsonOwner	= TRUE;
+				self::$outputMethod	= 'json';
+				ob_start();
+			}
+		}
+		else if( self::$outputMethod !== 'print' )
 			ob_start();
 	}
 
@@ -111,6 +129,53 @@ class Hymn_Tool_CLI_Output
 	}
 
 	/**
+	 * @param array<string, scalar|array|null> $data
+	 */
+	public function outJsonData( array $data ): self
+	{
+		if( !$this->isJson )
+			throw new LogicException( 'Structured output requires --format=json' );
+		self::$jsonData	= $data;
+		return $this;
+	}
+
+	public function finishJson(): void
+	{
+		if( !$this->isJson || !$this->isJsonOwner || !self::$jsonMode )
+			return;
+		$buffer	= ob_get_clean();
+		if( FALSE === $buffer )
+			$buffer	= '';
+		if( '' !== trim( $buffer ) )
+			self::$jsonMessages	= preg_split( '/\r\n|\n|\r/', rtrim( $buffer, "\r\n" ) ) ?: [];
+		$data	= self::$jsonData ?? [
+			'success'	=> [] === self::$jsonErrors,
+			'output'	=> self::$jsonMessages,
+			'errors'	=> self::$jsonErrors,
+		];
+		if( self::$jsonData && [] !== self::$jsonErrors ){
+			$data['success']	= FALSE;
+			$data['errors']	= self::$jsonErrors;
+		}
+		print( json_encode( $data, JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_UNICODE ).PHP_EOL );
+		self::$jsonMode		= FALSE;
+		self::$outputMethod	= 'print';
+		self::$jsonMessages	= [];
+		self::$jsonErrors	= [];
+		self::$jsonData		= NULL;
+	}
+
+	public function isJsonOwner(): bool
+	{
+		return $this->isJsonOwner;
+	}
+
+	public function isJson(): bool
+	{
+		return $this->isJson;
+	}
+
+	/**
 	 *	Prints out deprecation message of one or more lines.
 	 *	@access		public
 	 *	@param		string|array		$lines		List of message lines or one string
@@ -145,8 +210,13 @@ class Hymn_Tool_CLI_Output
 	 */
 	public function outError( string $message, ?int $exitCode = NULL ): self
 	{
-		$this->out( $this->words->outPrefixError.$message, TRUE, TRUE );
+		if( $this->isJson )
+			self::$jsonErrors[]	= $message;
+		else
+			$this->out( $this->words->outPrefixError.$message, TRUE, TRUE );
 		if( $this->exit && is_int( $exitCode ) && $exitCode > Hymn_Client::EXIT_ON_END ){
+			if( $this->isJson )
+				$this->finishJson();
 			if( self::$outputMethod !== 'print' && ob_get_level() )
 				print( ob_get_clean() );
 			exit( $exitCode );

@@ -233,11 +233,15 @@ class Hymn_Module_Updater
 
 		$files	= new Hymn_Module_Files( $this->client );
 		$sql	= new Hymn_Module_SQL( $this->client );
+		$appUri	= $this->config->application->uri;
+		$localModule	= $this->library->readInstalledModule( $module->id );
+		$localModule->path	= $appUri;
+		$backup	= NULL;
+		if( !$this->flags->dry )
+			$backup	= $this->createUpdateBackup( $module, $localModule );
+		if( $backup )
+			$this->client->outVerbose( 'Update backup created: '.$backup->getDirectory() );
 		try{
-			$appUri				= $this->config->application->uri;
-			$localModule		= $this->library->readInstalledModule( $module->id );
-			$localModule->path	= $appUri;
-
 			$this->realizeChangesOfUpdatingModuleRelations( $localModule, $module, $installType );
 
 			//  --  TRY TO HANDLE FILE AND DATABASE CHANGES
@@ -257,9 +261,86 @@ class Hymn_Module_Updater
 			return TRUE;
 		}
 		catch( Exception $e ){
-			$msg	= "Update of module '%s' failed.\n%s";
-			throw new RuntimeException( sprintf( $msg, $module->id, $e->getMessage() ), 0, $e );
+			$message	= "Update of module '%s' failed.\n%s";
+			if( $backup ){
+				try{
+					$backup->restore();
+					$message	.= "\nManaged files and module configuration were restored from %s.";
+					if( $backup->getDatabaseDumpPath() )
+						$message	.= " Database changes were not rolled back; the SQL backup is available at %s.";
+				}
+				catch( RuntimeException $rollbackError ){
+					$message	= "Update of module '%s' failed.\n%s\nFile rollback failed: %s. Backup retained at %s.";
+					throw new RuntimeException( sprintf( $message, $module->id, $e->getMessage(), $rollbackError->getMessage(), $backup->getDirectory() ), 0, $e );
+				}
+			}
+			$arguments	= [$module->id, $e->getMessage()];
+			if( $backup ){
+				$arguments[]	= $backup->getDirectory();
+				if( $backup->getDatabaseDumpPath() )
+					$arguments[]	= $backup->getDatabaseDumpPath();
+			}
+			throw new RuntimeException( sprintf( $message, ...$arguments ), 0, $e );
 		}
+	}
+
+	protected function createUpdateBackup( Hymn_Structure_Module $module, Hymn_Structure_Module $localModule ): Hymn_Tool_UpdateBackup
+	{
+		$fileManager	= new Hymn_Module_Files( $this->client );
+		$installed	= $this->library->listInstalledModules();
+		$available	= $this->library->getAvailableModules();
+		$targets	= [];
+		$moduleIds	= [$module->id => TRUE];
+		$oldNeededModules	= [];
+		$newNeededModules	= [];
+		$modulesToBackup	= [[$localModule, FALSE], [$module, TRUE]];
+		foreach( $localModule->relations->needs as $relation )
+			if( Hymn_Structure_Module_Relation::TYPE_MODULE === $relation->type ){
+				$oldNeededModules[$relation->id]	= TRUE;
+				$moduleIds[$relation->id]	= TRUE;
+			}
+		foreach( $module->relations->needs as $relation )
+			if( Hymn_Structure_Module_Relation::TYPE_MODULE === $relation->type ){
+				$newNeededModules[$relation->id]	= TRUE;
+				$moduleIds[$relation->id]	= TRUE;
+			}
+		foreach( array_diff( array_keys( $oldNeededModules ), array_keys( $newNeededModules ) ) as $dependencyId ){
+			if( !isset( $installed[$dependencyId] ) )
+				continue;
+			foreach( $installed as $otherModule ){
+				if( $otherModule->id === $module->id )
+					continue;
+				if( array_key_exists( $dependencyId, $otherModule->relations->needs ) )
+					continue 2;
+			}
+			$modulesToBackup[]	= [$installed[$dependencyId], FALSE];
+		}
+		foreach( array_diff( array_keys( $newNeededModules ), array_keys( $oldNeededModules ) ) as $dependencyId )
+			if( !isset( $installed[$dependencyId] ) && isset( $available[$dependencyId] ) )
+				$modulesToBackup[]	= [$available[$dependencyId], TRUE];
+		foreach( $modulesToBackup as [$sourceModule, $isAvailable] )
+			$targets	= array_merge( $targets, $fileManager->getTargetFiles( $sourceModule, $isAvailable ) );
+
+		$moduleConfigPath	= $this->client->getConfigPath().'modules/';
+		foreach( array_keys( $moduleIds ) as $moduleId )
+			if( 1 === preg_match( '/^[A-Za-z0-9._-]+$/', $moduleId ) )
+				$targets[]	= $moduleConfigPath.$moduleId.'.xml';
+
+		$directory	= $this->client->getConfigPath().'backups/update-'.date( 'Ymd-His' ).'-'.bin2hex( random_bytes( 3 ) );
+		$backup		= new Hymn_Tool_UpdateBackup( $directory );
+		$backup->create( $targets );
+		$databaseMayChange	= [] !== $module->sql || [] !== $localModule->sql;
+		foreach( [$module, $localModule] as $sourceModule )
+			foreach( $sourceModule->relations->needs as $relation ){
+				if( Hymn_Structure_Module_Relation::TYPE_MODULE !== $relation->type )
+					continue;
+				$relatedModule	= $installed[$relation->id] ?? $available[$relation->id] ?? NULL;
+				if( $relatedModule && [] !== $relatedModule->sql )
+					$databaseMayChange	= TRUE;
+			}
+		if( $databaseMayChange )
+			$backup->addDatabaseDump( $this->client );
+		return $backup;
 	}
 
 	/**
