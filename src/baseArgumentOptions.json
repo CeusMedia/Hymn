@@ -19,6 +19,15 @@
     "resolve": "\\1",
     "default": ".hymn"
   },
+  "format": {
+    "pattern": "\/^--format=(\\S+)$\/",
+    "resolve": "\\1",
+    "values": [
+      "text",
+      "json"
+    ],
+    "default": "text"
+  },
   "force": {
     "pattern": "\/^(-f|--force)$\/",
     "resolve": true,
@@ -48,6 +57,11 @@
   },
   "version": {
     "pattern": "\/^--version$\/",
+    "resolve": true,
+    "default": null
+  },
+  "yes": {
+    "pattern": "\/^(-y|--yes)$\/",
     "resolve": true,
     "default": null
   },

@@ -106,6 +106,8 @@ class Hymn_Client
 	protected static array $commandWithoutConfig	= [
 		//  APP CREATION
 		'init',
+		//  DIAGNOSTICS
+		'doctor',
 		//  SELF MANAGEMENT
 		'changelog',
 		'help',
@@ -293,6 +295,15 @@ class Hymn_Client
 	}
 
 	/**
+	 * @param array<string, scalar|array|null> $data
+	 */
+	public function outJsonData( array $data ): self
+	{
+		$this->output?->outJsonData( $data );
+		return $this;
+	}
+
+	/**
 	 *	Prints out verbose message if verbose mode is on and quiet mode is off.
 	 *	@access		public
 	 *	@param		string|bool|int|float|array|NULL	$lines		List of message lines or one string
@@ -320,6 +331,7 @@ class Hymn_Client
 
 	public function run(): void
 	{
+		$exitCode	= Hymn_Client::EXIT_ON_END;
 		try{
 			$arguments	= $this->originalArguments;
 			$this->parseArguments( $arguments );
@@ -344,19 +356,27 @@ class Hymn_Client
 			$this->dispatch();
 		}
 		catch( Throwable $e ){
-			if( NULL === $this->output ){															//  failed before output is available, eg. on invalid options
+			if( NULL === $this->output ){
 				fwrite( STDERR, 'Error: '.$e->getMessage().'.'.PHP_EOL );
-				exit( Hymn_Client::EXIT_ON_SETUP );
+				if( $this->exit )
+					exit( Hymn_Client::EXIT_ON_SETUP );
+				throw $e;
 			}
+			if( !$this->exit && $this->output->isJson() && !$this->output->isJsonOwner() )
+				throw $e;
 			$this->outError( $e->getMessage().'.' );
 			$this->outVerbose( Hymn_Tool_CLI_ExceptionTraceView::getInstance( $e )->render() );
-			exit( Hymn_Client::EXIT_ON_SETUP );
+			if( $this->exit ){
+				$this->output->finishJson();
+				exit( Hymn_Client::EXIT_ON_SETUP );
+			}
 		}
 		finally{
 			$this->outVeryVerbose( $this->getMemoryUsage( 'at the end' ) );
 		}
+		$this->output?->finishJson();
 		if( $this->exit )
-			exit( Hymn_Client::EXIT_ON_END );
+			exit( $exitCode );
 	}
 
 	public function runCommand( string $command, array $arguments = [], array $addOptions = [], array $ignoreOptions = [] ): void
@@ -426,9 +446,14 @@ class Hymn_Client
 				$reflectedMethod->invokeArgs( $commandObject, $this->arguments->getArguments() );	//  call reflected object method
 			}
 			catch( Throwable $e ){																//  also errors, eg. type errors, to end with message and exit code
+				if( !$this->exit && $this->output?->isJson() && !$this->output->isJsonOwner() )
+					throw $e;
 				$this->outError( $e->getMessage().'.' );
 				$this->outVerbose( Hymn_Tool_CLI_ExceptionTraceView::getInstance( $e )->render() );
-				exit( Hymn_Client::EXIT_ON_RUN );
+				if( $this->exit ){
+					$this->output?->finishJson();
+					exit( Hymn_Client::EXIT_ON_RUN );
+				}
 			}
 		}
 		else																						//  no command string given

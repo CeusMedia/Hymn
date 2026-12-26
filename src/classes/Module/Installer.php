@@ -260,8 +260,8 @@ class Hymn_Module_Installer
 			$versionInstalled	= (string) InstalledVersions::getPrettyVersion( $needs->id );
 			$this->client->outVerbose( '- '.$needs->id.' | required: '.$needs->version.' | installed: '.$versionInstalled );
 			if( str_starts_with( $versionInstalled, 'dev-' ) || str_ends_with( $versionInstalled, '-dev' ) ){
-				$message	= 'Installed version of package "%s" is unstable and may not meet the requirements (%s).';
-				$this->client->out( vsprintf( $message, [$needs->id, $needs->version] ) );
+				$message	= 'Cannot verify requirement %s for package "%s" because installed version "%s" is a development version; continuing without a compatibility check.';
+				$this->client->out( vsprintf( $message, [$needs->version, $needs->id, $versionInstalled] ) );
 				continue;
 			}
 			if( !Hymn_Tool_SemVer_Version_Parser::isValid( $versionInstalled ) ){

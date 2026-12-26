@@ -98,10 +98,8 @@ class Hymn_Tool_XML_Validator
 			$this->error['error']	= $error;
 			$this->error['line']	= $line;
 			$this->error['xml']		= $xml;
-			xml_parser_free( $parser );
 			return FALSE;
 		}
-		xml_parser_free( $parser );
 		return TRUE;
 	}
 
