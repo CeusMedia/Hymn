@@ -203,6 +203,14 @@ class Hymn_Module_Files
 	}
 
 	/**
+	 * @return list<string>
+	 */
+	public function getTargetFiles( Hymn_Structure_Module $module, bool $awaitAvailableModule = TRUE ): array
+	{
+		return array_values( $this->prepareModuleFileMap( $module, $awaitAvailableModule ) );
+	}
+
+	/**
 	 *	Enlist all module files onto a map of source and target files.
 	 *	Needs given object to be an available module to map between source and target.
 	 *	If not awaiting an available module, an installed module can be given.

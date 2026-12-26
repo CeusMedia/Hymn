@@ -70,7 +70,8 @@ class Hymn_Tool_TempFile
 	public function destroy(): bool
 	{
 		if( NULL !== $this->filePath ){
-			unlink( $this->getFilePath() );
+			if( file_exists( $this->filePath ) || is_link( $this->filePath ) )
+				unlink( $this->filePath );
 			$this->filePath	= NULL;
 			return TRUE;
 		}

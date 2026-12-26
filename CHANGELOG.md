@@ -1,5 +1,11 @@
 # Change Log
 
+## Unreleased
+- Add doctor command for runtime, project paths, database, optional tools and opt-in security checks.
+- Add app-update plans for module, dependency, file, configuration and SQL changes, with confirmation and JSON output.
+- Back up managed files and module settings before updates and restore them when an update fails; retain database dumps for manual recovery.
+- Add JSON results for app-status and per-module app-update execution status and errors.
+
 ## v1.0.5
 - Add full-featured semantic versioning support.
 - Check related (composer) packages on install and update.
