@@ -162,7 +162,7 @@ class Hymn_IntegrationTest_ModuleInstallTest extends Hymn_IntegrationTest_AppCas
 		$this->createApp( packages: ['vendor/lib' => 'dev-master'] );
 		$result	= $this->runInApp( 'module-install --db=no Test_Package' );
 		self::assertSame( 0, $result->getCode(), $this->describe( $result ) );
-		self::assertStringContainsString( 'is unstable', $this->describe( $result ) );
+		self::assertStringContainsString( 'Cannot verify requirement ^2.0 for package "vendor/lib" because installed version "dev-master" is a development version', $this->describe( $result ) );
 	}
 
 	public function testPackageWithConstraintAppendedToName(): void
