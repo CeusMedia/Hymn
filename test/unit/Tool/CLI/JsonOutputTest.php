@@ -90,6 +90,8 @@ class Hymn_Test_Tool_CLI_JsonOutputTest extends PHPUnit_Framework_TestCase
 		self::assertContains( 'pass', array_column( $data['checks'], 'status' ) );
 		self::assertContains( 'skipped', array_column( $data['checks'], 'status' ) );
 		$checks	= array_column( $data['checks'], NULL, 'name' );
+		self::assertSame( 'pass', $checks['php']['status'] );
+		self::assertStringContainsString( 'requires PHP 8.1 or newer', $checks['php']['message'] );
 		self::assertSame( 'skipped', $checks['extension.pdo_mysql']['status'] );
 	}
 

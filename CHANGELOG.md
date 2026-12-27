@@ -1,10 +1,12 @@
 # Change Log
 
-## Unreleased
+## v1.0.6
 - Add doctor command for runtime, project paths, database, optional tools and opt-in security checks.
+- Align doctor's PHP requirement with the 1.0.x minimum of PHP 8.1.
 - Add app-update plans for module, dependency, file, configuration and SQL changes, with confirmation and JSON output.
 - Back up managed files and module settings before updates and restore them when an update fails; retain database dumps for manual recovery.
 - Add JSON results for app-status and per-module app-update execution status and errors.
+- Fix PHP 8.5 deprecations in CLI and build terminal-width detection.
 
 ## v1.0.5
 - Add full-featured semantic versioning support.
