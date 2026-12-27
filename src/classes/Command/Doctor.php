@@ -17,7 +17,7 @@ class Hymn_Command_Doctor extends Hymn_Command_Abstract implements Hymn_Command_
 	public function run(): void
 	{
 		$checks	= [];
-		$this->addCheck( $checks, 'php', version_compare( PHP_VERSION, '8.3.0', '>=' ), 'PHP '.PHP_VERSION.' (requires PHP 8.3 or newer)' );
+		$this->addCheck( $checks, 'php', version_compare( PHP_VERSION, '8.1.0', '>=' ), 'PHP '.PHP_VERSION.' (requires PHP 8.1 or newer)' );
 		foreach( ['dom', 'json', 'pdo', 'SimpleXML', 'xml'] as $extension )
 			$this->addCheck( $checks, 'extension.'.$extension, extension_loaded( $extension ), 'PHP extension '.$extension );
 		$this->checkOptionalTools( $checks );
